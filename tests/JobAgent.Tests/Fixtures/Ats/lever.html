@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lever-like Application</title>
+</head>
+<body>
+  <h1>Lever Apply</h1>
+  <form id="application-form" action="success.html" method="get">
+    <label for="name">Full Name</label>
+    <input id="name" name="name" required />
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required />
+
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" />
+
+    <label for="urls-linkedin">LinkedIn</label>
+    <input id="urls-linkedin" name="urls[LinkedIn]" />
+
+    <label for="resume-upload">Resume/CV</label>
+    <input id="resume-upload" name="resume" type="file" />
+
+    <label for="additional-information">Cover Letter</label>
+    <textarea id="additional-information" name="comments"></textarea>
+
+    <button type="submit" data-qa="btn-submit">Submit application</button>
+  </form>
+</body>
+</html>

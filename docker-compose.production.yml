@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - jobagent_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: src/JobAgent.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__AutoMigrate: "false"
+      ApplicationAutomation__DryRunByDefault: "true"
+      ApplicationAutomation__AutoSubmitEnabled: "false"
+      ApplicationAutomation__BackgroundExecutionEnabled: "false"
+      ApplicationAutomation__ExternalSubmissionEnabled: "false"
+      ProductionTest__Enabled: "true"
+      Mailbox__AutoConfirmOutcomes: "false"
+      Mailbox__UseMockProvider: "false"
+      ConnectionStrings__DefaultConnection: ${CONNECTIONSTRINGS__DEFAULTCONNECTION:?set CONNECTIONSTRINGS__DEFAULTCONNECTION}
+      Security__JwtSigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      Cors__Origins__0: ${CORS_ORIGIN:?set CORS_ORIGIN}
+      FileStorage__RootPath: /app/uploads
+      DataProtection__KeysPath: /app/dp-keys
+    ports:
+      - "${API_PORT:-5186}:8080"
+    volumes:
+      - jobagent_uploads:/app/uploads
+      - jobagent_dpkeys:/app/dp-keys
+      - jobagent_backups:/app/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+  web:
+    build:
+      context: ./frontend/job-agent-web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?set VITE_API_BASE_URL}
+    depends_on:
+      - api
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+volumes:
+  jobagent_pgdata:
+  jobagent_uploads:
+  jobagent_dpkeys:
+  jobagent_backups:
+  caddy_data:
+  caddy_config:

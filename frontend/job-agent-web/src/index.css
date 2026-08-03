@@ -1,0 +1,30 @@
+:root {
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #1f2933;
+  background: #f4f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+a {
+  color: #0b6e99;
+}
+
+code {
+  background: #e4e7eb;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
